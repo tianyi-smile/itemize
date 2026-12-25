@@ -92,6 +92,9 @@
   first-line-indent: 0pt,
   label-tag: none,
   is-strong-par: false,
+  first-line-prefix: none,
+  first-line-suffix: none,
+  first-line-append: none,
 ) = {
   if it.body == none {
     return it
@@ -107,7 +110,6 @@
 
   let par-line = par-state-data.get().last(default: ParState.not-par)
 
-  let par-args = (:)
   let _body
   let _label
   let prevent-recursion-meta
@@ -136,11 +138,19 @@
 
     _body = {
       prevent-recursion-meta
+      if par-line == ParState.first-par { label-tag }
       h(first-line-indent)
       h(0pt, weak: true)
-      if par-line == ParState.first-par { label-tag }
+      if first-line-prefix != none and par-line == ParState.first-par {
+        par-state-data.update(record-normal-par)
+        [#first-line-prefix]
+      }
       // show: highlight.with(fill: red.lighten(90%)) // debug
       it.body
+      if first-line-suffix != none and par-line == ParState.first-par {
+        par-state-data.update(record-normal-par)
+        [#first-line-suffix]
+      }
     }
   } else {
     if all {
@@ -187,6 +197,32 @@
         _body
       })#_label]
     if is-strong-par { par-state-data.update(record-strong-par) } else { par-state-data.update(record-normal-par) }
+    if first-line-append != none and par-line == ParState.first-par {
+      show par: it => {
+        if is-prevent-par(it) {
+          return it
+        }
+        let _body
+        let _label
+        let prevent-recursion-meta
+
+        let fields = it.fields()
+        _ = fields.remove("body")
+        _label = fields.remove("label", default: none)
+
+        if _label == none {
+          _label = prevent-recursion-label
+        } else {
+          prevent-recursion-meta = par-flag-meta
+        }
+        _body = {
+          prevent-recursion-meta
+          it.body
+        }
+        [#par(..fields, _body)#_label]
+      }
+      [#first-line-append]
+    }
   }
 }
 
@@ -297,7 +333,8 @@
 
 #let enable-par-in-block(doc, enable: true) = {
   show selector.or(..block-level-elem): it => {
-    if it.has("body") and it.body in (auto, none) {
+    let is-introspect = it.func() == block and if it.has("body") { it.body == auto } else { true }
+    if is-introspect {
       return it
     }
     if it.has("label") and it.label in (prevent-recursion-label, prevent-parize-recursion-label) {
@@ -335,6 +372,11 @@
   first-line-inset: 0pt,
   label-tag: none,
   start-normal-par: false,
+  first-line-prefix: none,
+  first-line-suffix: none,
+  first-line-append: none,
+  prefix: none,
+  suffix: none,
 ) = {
   let (par-line-indent, par-hanging-indent) = {
     (-label-cell-inset, -label-cell-inset)
@@ -362,11 +404,15 @@
     first-line-indent: first-line-indent,
     label-tag: label-tag,
     is-strong-par: enable-strong-par,
+    first-line-prefix: first-line-prefix,
+    first-line-suffix: first-line-suffix,
+    first-line-append: first-line-append,
   )
-  par-state-data.update(record-start-par(start-normal-par))
   parbreak()
+  par-state-data.update(record-start-par(start-normal-par))
+  [#prefix]
   doc
-  // parbreak()
+  [#suffix]
   par-state-data.update(record-end-par)
 }
 

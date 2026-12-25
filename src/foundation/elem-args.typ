@@ -30,6 +30,7 @@
   "whole-spacing", /* vers0.3.0 */
   "body-margin", /* vers0.3.0 */
   "hanging-type", /* vers0.3.0 */
+  "extra-content", /* vers0.3.0 */
 )
 
 #let parse-elem-args(elem-args: (:)) = {

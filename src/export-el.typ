@@ -52,6 +52,7 @@
   description-config, /** new ver0.3.0 */
   body-margin, /*new new ver0.3.0*/
   whole-spacing, /*new new ver0.3.0*/
+  extra-content, /** new ver0.3.0*/
   style-type: ExportType.default, // TODO: inline??? feat-inline ??? (not export)
   ..args,
 ) = {
@@ -181,6 +182,7 @@
     description-config: description-config, /** new ver0.3.0 */
     body-margin: body-margin, /*new new ver0.3.0*/
     whole-spacing: whole-spacing, /*new new ver0.3.0*/
+    extra-content: extra-content, /** new ver0.3.0*/
   )
   if elem == ElemType.all {
     show enum: override-enum.with(
@@ -287,7 +289,7 @@
 ///       - `it.label-width` (dictionary) (since ver0.3.0): The width info of the current label.
 ///         - `it.label-width.max`: The maximum width of the labels in the current level.
 ///         - `it.label-width.current`: The current width of the label.
-///       - `it.parent` (since ver0.3.0): The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.parent` (since ver0.3.0): The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ///       - `it.get` (since ver0.3.0): Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - body-indent (auto, length, array, function): The indentation of the item body, i.e., the space between the label and the body of each item.
 ///   - Usage: See `indent`.
@@ -311,7 +313,7 @@
 ///       - `it.label-width` (dictionary): The width info of the current label.
 ///         - `it.label-width.max`: The maximum width of the labels in the current level.
 ///         - `it.label-width.current`: The current width of the label.
-///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - label-indent (auto, length, array, function): The indentation for the label (the enum's number or the list's marker).
 ///   - Usage: See `indent`.
@@ -336,7 +338,7 @@
 ///       - `it.label-width` (dictionary): The width info of the current label.
 ///         - `it.label-width.max`: The maximum width of the labels in the current level.
 ///         - `it.label-width.current`: The current width of the label.
-///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - label-inset (auto, length, array, function): Adds an inset to the label (default: `0pt` if `auto`).
 ///   - Note: It translates labels horizontally (without affecting the label width and the inset of the first line).
@@ -361,7 +363,7 @@
 ///       - `it.label-width` (dictionary): The width info of the current label.
 ///         - `it.label-width.max`: The maximum width of the labels in the current level.
 ///         - `it.label-width.current`: The current width of the label.
-///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - body-margin (auto, relative, dictionary, array, function): The left and right margin of the current item body. Based on the `itemize` design, `label-indent`, the label's content, `body-indent` are belong to the label's body. For `ltr`, the left margin starts from the left of the label's body; for `rtl`, the right margin starts from the right of the label's body.
 ///   - In particular, `body-margin` can control the starting alignment position of the block-level element in the item body and the actual `100%` width.
@@ -481,7 +483,7 @@
 ///       - `it.label-width` (dictionary): The width info of the current label.
 ///         - `it.label-width.max`: The maximum width of the labels in the current level.
 ///         - `it.label-width.current`: The current width of the label.
-///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - first-line-inset (auto, length, array, function): Adds an inset to the first line of the item body (default: `0pt` if `auto`). If there is no first line, it is ignored.
 ///   - Note: Paragraphs inside `block-level` elements that appear in the item body are not processed (the related settings are not yet exposed).
@@ -506,7 +508,7 @@
 ///       - `it.label-width` (dictionary): The width info of the current label.
 ///         - `it.label-width.max`: The maximum width of the labels in the current level.
 ///         - `it.label-width.current`: The current width of the label.
-///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - hanging-indent (auto, length, array, function): The hanging indentation for item body.
 ///   - Note: Paragraphs inside `block-level` elements that appear in the item body are not processed (the related settings are not yet exposed).
@@ -532,7 +534,7 @@
 ///       - `it.label-width` (dictionary): The width info of the current label.
 ///         - `it.label-width.max`: The maximum width of the labels in the current level.
 ///         - `it.label-width.current`: The current width of the label.
-///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - whole-spacing (auto, relative, fraction, dictionary, array, function): The above and below spacing of the current `enum` or `list`.
 ///   - Usage: See `item-spacing`.
@@ -579,6 +581,8 @@
 ///       - `it.marker`: The marker of the current label if it is a `list`.
 ///       - `it.number`: The number of the current label if it is a `enum`.
 /// - tight-mode (auto, string, dictionary, array, function): If `whole-spacing` are `auto`, then `tight-mode` is used to determine the above and below spacing of `enum` or `list`.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///   - Usage:
 ///     ```typst
 ///     #show: el.default-enum-list.with(tight-mode: "always-tight")
@@ -717,6 +721,8 @@
 ///       - `it.number` (since ver0.3.0): The number of the current label if it is a `enum`.
 ///       - `it.max-width` (since ver0.3.0): The maximum width of the labels in the current level.
 ///       - `it.width` (since ver0.3.0): The current width of the label.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - label-align (auto, alignment, array, function): The `alignment` that enum numbers and list markers should have.
 ///   - Note: This is different with `enum.number-align` and `list.marker-align` (the latter are align whole enum numbers and list markers). We suggest to make `enum.number-align` and `list.marker-align` to be default when using `itemize`.
 ///   - *Note*: In general, this parameter is used to set *horizontal* alignment for label. If want 2D-alignment, then see `label-baseline`.
@@ -739,6 +745,8 @@
 ///       - `it.elem-tag`: The tag of the `enum` or `list`.
 ///       - `it.e`: The field of the current construct element (`enum` or `list`), but excluding the `children`.
 ///       - `it.hanging-type`: The hanging type of the current level.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - label-baseline (auto, relative, string, dictionary, array, function): Set the baseline style of the label body.
 ///   - Usage:
 ///     ```typst
@@ -839,6 +847,8 @@
 ///       - `it.hanging-type`: The hanging type of the current level.
 ///       - `it.marker`: The marker of the current label if it is a `list`.
 ///       - `it.number`: The number of the current label if it is a `enum`.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - label-format (none, dictionary, function, array): Customize item labels.
 ///   - Usage:
 ///     ```typst
@@ -878,6 +888,8 @@
 ///           - `it.elem-tag`: The tag of the `enum` or `list`.
 ///           - `it.e`: The field of the current construct element (`enum` or `list`), but excluding the `children`.
 ///           - `it.hanging-type`: The hanging type of the current level.
+///           - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///           - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///         - Example:
 ///           ```typst
 ///           #show: el.default-enum-list.with(label-format: (format: it => {
@@ -909,6 +921,8 @@
 ///           - `it.elem-tag`: The tag of the `enum` or `list`.
 ///           - `it.e`: The field of the current construct element (`enum` or `list`), but excluding the `children`.
 ///           - `it.hanging-type`: The hanging type of the current level.
+///           - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///           - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///     - `align` (`auto`, `alignment`, `array`, `function`): The alignment of the label. See `stroke` etc. Default is `start`.
 ///     - `width-style`, `height-style`: Set the width and height style of the label.
 ///       - `width-style`:
@@ -1083,6 +1097,16 @@
 ///   - `array` (level-property): The elements are `bool`. The `level`-th level will be set to the corresponding value of the array at position `level - 1`; now `true` means the enum numbers at the `level`-th level will continue from the previous ones.
 ///     - If the last element of the array is `LOOP`, the values in the array will be used cyclically;
 ///     - otherwise, the last value of the array will be used for residual levels.
+///     - Example:
+///       ```
+///       #show: el.default-enum-list.with(auto-resuming: (false, true, false)) // Only for the second level, the items will continue from the previous ones.
+///       + Item one
+///       + Item two
+///         + Sub item
+///       Paragraph
+///       + Item one (not resume)
+///         + Sub item two (resume)
+///       ```
 ///   - `function` (level-property): The return value will be used for each level.
 ///     - The function form: `it => bool`
 ///     - Access the following values available on `it`:
@@ -1091,6 +1115,8 @@
 ///       - `it.elem-tag`: The tag of the `enum` or `list`.
 ///       - `it.e`: The field of the current construct element (`enum` or `list`), but excluding the `children`.
 ///       - `it.hanging-type`: The hanging type of the current level.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///      - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///     - Example: Using `elem-tag`, specify which `enum` continues to use the previous enum's numbers.
 ///       ```typst
 ///       #show: el.default-enum-list.with(auto-resuming: it => {
@@ -1154,6 +1180,8 @@
 ///       - `it.elem-tag`: The tag of the `enum` or `list`.
 ///       - `it.e`: The field of the current construct element (`enum` or `list`), but excluding the `children`.
 ///       - `it.hanging-type`: The hanging type of the current level.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///     - Example: In the following, for the same level of `enum`s or `list`s, if they are marked as "auto-label" (with the help of `el.item(elem-tag: ...)`), then they will share the same maximum label width.
 ///       ```typst
 ///       #show: el.default-enum-list.with(auto-label-width: it => {
@@ -1207,6 +1235,8 @@
 ///       - `it.elem-tag`: The tag of the current enum or list.
 ///       - `it.e`: The field of the current construct element (`enum` or `list`), but excluding the `children`.
 ///       - `it.hanging-type`: The hanging type of the current level.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///     - Example: for all odd levels, the `enum` numbers are reversed.
 ///       ```typst
 ///       #show: el.default-enum-list.with(step: it => {
@@ -1261,6 +1291,8 @@
 ///       - `it.e` (since ver0.3.0): The field of the current construct element (`enum` or `list`), but excluding the `children`.
 ///       - `it.hanging-type` (since ver0.3.0): The hanging type of the current level.
 ///       - `it.number` (since ver0.3.0): The number of the current label if it is a `enum`.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///       - `it.target` (since ver0.3.0): The target of the referenced label.
 ///       - `it.numbers` (since ver0.3.0): The full numbers of the referenced item (including the parent `enum`'s numbers).
 /// - checklist (bool, array): Whether to use checklist (default: `false`). If set to `true` (since ver0.3.0), then configure checklist-related features using the method `config.checklist`.
@@ -1300,6 +1332,7 @@
 ///     - `supplement`
 ///     - `description-config`
 ///     - `hanging-type`
+///     - `extra-content`
 ///   - Rules: If both `*-enum-list` and `enum-config` have the same property set, the settings in `enum-config` take precedence.
 ///     - For `label-format` and `body-format`, the settings are folded.
 ///   - The level used in `enum-config` is the relative level of `enum` (i.e., ignore `list`).
@@ -1356,6 +1389,8 @@
 ///           - `it.hanging-type`: The hanging type of the current level.
 ///           - `it.marker`: The marker of the current label if it is a `list`.
 ///           - `it.number`: The number of the current label if it is a `enum`.
+///           - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///           - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///           - `it.term-width` (dictionary): The width info of the current label.
 ///             - `it.term-width.max`: The maximum width of the `term-body` in the current level and in the current style.
 ///             - `it.term-width.current`: The current width of the `term-body`.
@@ -1377,6 +1412,8 @@
 ///           - `it.hanging-type`: The hanging type of the current level.
 ///           - `it.marker`: The marker of the current label if it is a `list`.
 ///           - `it.number`: The number of the current label if it is a `enum`.
+///           - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///           - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///           - `it.style`: The description list style of the current item.
 ///           - `it.max-width`: The maximum width of the `term-body` in the current level and in the current style.
 ///           - `it.width`: The width of the `term-body` of the current item.
@@ -1463,6 +1500,8 @@
 ///           - `it.hanging-type`: The hanging type of the current level.
 ///           - `it.marker`: The marker of the current label if it is a `list`.
 ///           - `it.number`: The number of the current label if it is a `enum`.
+///           - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///           - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///           - `it.term-width` (dictionary): The width info of the current label.
 ///             - `it.term-width.max`: The maximum width of the `term-body` in the current level and in the current style.
 ///             - `it.term-width.current`: The current width of the `term-body`.
@@ -1540,6 +1579,8 @@
 ///           - `it.hanging-type`: The hanging type of the current level.
 ///           - `it.marker`: The marker of the current label if it is a `list`.
 ///           - `it.number`: The number of the current label if it is a `enum`.
+///           - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///           - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 ///           - `it.term`, `it.description`: The `term` and the `description` of the current item.
 ///           - `it.separator`: The `separator`.
 ///           - `it.prefix`, `it.suffix`: The `prefix` and `suffix` of the current item.
@@ -1552,6 +1593,94 @@
 ///             - `it.term-width.current`: The current width of the `term-body`.
 ///           - `it.process-par`: Usually use like `show: process-par.with(enable-strong-par: it.enable-first-par)`. Used for internal processing of paragraph models. Advanced usage.
 ///           - `it.dir`: Current text direction.
+/// - extra-content (dictionary, none): The extra content to add in the item body.
+///   - Usage:
+///     ```typst
+///     #show: el.default-enum-list.with(
+///       extra-content: (
+///         prefix: ([Prefix], none),
+///         first-line-prefix: [First Line Prefix],
+///       ),
+///     )
+///     ```
+///   - `none`: No extra content to add.
+///   - `dictionary`: The keys are `prefix`, `suffix`, `first-line-prefix`, , `first-line-suffix`, and `first-line-append`.
+///     - *Where to add*:
+///       - `prefix`, `suffix`: The content to add before and after the `[item body]`: `[prefix][item body][suffix]`.
+///         - `prefix`, `suffix` can be any `content`.
+///       - Building on the above (`[prefix][item body][suffix]`), if it has a first paragraph, then `first-line-prefix` and `first-line-suffix` are added to the beginning and end of the first paragraph respectively (still remaining part of the first paragraph).
+///         - In particular, this requires that `first-line-prefix` and `first-line-suffix` must not be paragraphs (determined by Typst; these two values will be ignored in that case if they are paragraphs or `block-level` elements).
+///      - `first-line-append` is added after the first paragraph as a new paragraph; it can be any `content`.
+///      - If there is no first paragraph, then `first-line-prefix`, `first-line-suffix` and `first-line-append` are ignored.
+///     - *Note*. When `prefix` and `first-line-prefix` are present,
+///       - If `prefix` cannot become the first paragraph of the item body, `first-line-prefix` will be ignored.
+///       - If `prefix` can form the first paragraph with the item body, `first-line-prefix` will be added before `prefix`.
+///         - Additionally, if `prefix` itself forms the first paragraph of the item body, then `first-line-prefix` will be added before `prefix`; `first-line-suffix` will be added after `prefix`; the same applies to `first-line-append`.
+///         - If you want `prefix` itself to form a paragraph, but at the same time do not want it treated as the first paragraph, you need to wrap it in a `block` or other block-element.
+///         - *Note*: (possibly strange behavior) in this case, according to Typst's style application rules, if `prefix` itself has styles (such as `set par`, `set text`, `set align` and other text styles, or is wrapped in such styles), then those styles will simultaneously affect `first-line-prefix`, `first-line-suffix` and `first-line-append`.
+///         - See the examples below:
+///           - Example one:
+///             ```typst
+///             #show: el.default-enum-list.with(
+///               extra-content: (
+///                 prefix: (text(size: 2em, emph[Prefix]), none),
+///                 first-line-prefix: strong[First-Line-Prefix],
+///                 first-line-suffix: text(orange)[suffix],
+///                 first-line-append: text(blue)[append],
+///               ),
+///               body-format: (inner: (stroke: red)),
+///               first-line-inset: 2em,
+///             )
+///             + #lorem(2)
+///             + #circle() // no first line, so `prefix` will be the first line
+///               #lorem(2)
+///             ```
+///           - Example two:
+///             ```typst
+///             #show: el.default-enum-list.with(
+///               extra-content: (
+///                 prefix: (
+///                   {
+///                     set par(first-line-indent: 2em) // so `prefix` will be the first line
+///                     text(size: 2em, emph[Prefix])
+///                   },
+///                   none,
+///                 ),
+///                 first-line-prefix: strong[First-Line-Prefix],
+///                 first-line-suffix: text(orange)[suffix],
+///                 first-line-append: text(blue)[append],
+///               ),
+///               body-format: (inner: (stroke: red)),
+///               first-line-inset: 2em,
+///             )
+///             + #lorem(2)
+///             + #circle()
+///               #lorem(2)
+///             ```
+///           - *Note*: If you do not want such style application to occur, there are several possible solutions:
+///             - Wrap `prefix` in a `box` (if `prefix`'s text does not wrap across lines).
+///             - If it is only text style application (such as set text, set lower, etc.), you can add a `box()` after the `prefix` text.
+///     - `prefix`, `suffix`, `first-line-prefix`, `first-line-suffix`, `first-line-append` can be `content`, `array`, `function`, or `none`.
+///       - `content`: The content to add.
+///       - `array` (level-property): The elements are `content`. The `level`-th of the `enum` or `list` will be set to the corresponding value of the array at position `level - 1`.
+///         - If the last element of the array is `LOOP`, the values in the array will be used cyclically;
+///         - otherwise, the last value of the array will be used for residual levels.
+///         - The elements of the array can be `array`, meaning the element at position `n-1` will apply to the `n`-th index of the label for the current level.
+///       - `function` (level-property): The return value will be used for each level and each item.
+///         - The function form: `it => content | none`.
+///         - If the return value is `array`, the element at position `n-1` will apply to the `n`-th index of the label for the current level.
+///         - Access the following values available on `it`:
+///           - `it.level`: The level of the item, starting from 1.
+///           - `it.n`: The index of the item, starting from 1.
+///           - `it.n-last`: The index of the last item in the current level.
+///           - `it.tag` (since ver0.3.0): The tag of the current item.
+///           - `it.elem-tag` (since ver0.3.0): The tag of the current enum or list.
+///           - `it.e` (since ver0.3.0): The field of the current construct element (`enum` or `list`), but excluding the `children`.
+///           - `it.hanging-type` (since ver0.3.0): The hanging type of the current level.
+///           - `it.marker` (since ver0.3.0): The marker of the current label if it is a `list`.
+///           - `it.number` (since ver0.3.0): The number of the current label if it is a `enum`.
+///           - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///           - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// - args (arguments): Any `text` named arguments (like: `fill`, `size`, `font`, etc.; see https://typst.app/docs/reference/text/text/). Format the current item label.
 ///   - Usage:
 ///     ```typst
@@ -1596,12 +1725,12 @@
 ///         + #lorem(2)
 ///         + #lorem(2)
 ///       ```
-///   - `array`: All the named arguments of `text` are supported for `array`. The `level`-th of the `enum` or `list` will be set to the corresponding value of the array at position `level - 1`.
+///   - `array` (level-property): All the named arguments of `text` are supported for `array`. The `level`-th of the `enum` or `list` will be set to the corresponding value of the array at position `level - 1`.
 ///     - The elements of the array are the values of the named arguments of `text` that can be set.
 ///     - If the last element of the array is `LOOP`, the values in the array will be used cyclically;
 ///     - otherwise, the last value of the array will be used for residual levels.
-///     - Then elements of the array can be `array`, meaning the element at position `n-1` will apply to the `n`-th index of the label for the current level.
-///   - `function`: The return value will be used for each level and each item.
+///     - The elements of the array can be `array`, meaning the element at position `n-1` will apply to the `n`-th index of the label for the current level.
+///   - `function` (level-property): The return value will be used for each level and each item.
 ///     - The function form: `it => value | array`, where `value` is any value accepted by the corresponding `text` named argument.
 ///     - If the return value is `array`, the element at position `n-1` will apply to the `n`-th index of the label for the current level.
 ///     - Access the following values available on `it`:
@@ -1614,6 +1743,8 @@
 ///       - `it.hanging-type` (since ver0.3.0): The hanging type of the current level.
 ///       - `it.marker` (since ver0.3.0): The marker of the current label if it is a `list`.
 ///       - `it.number` (since ver0.3.0): The number of the current label if it is a `enum`.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level
 /// -> content
 #let default-enum-list(
   doc,
@@ -1643,6 +1774,7 @@
   description-config: none, /** new ver0.3.0 */
   body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   enum-config: (:),
   list-config: (:),
   ..args,
@@ -1682,6 +1814,7 @@
     description-config, /** new ver0.3.0 */
     body-margin, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.default,
   )
@@ -1722,6 +1855,7 @@
   description-config: none, /** new ver0.3.0 */
   body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   enum-config: (:),
   list-config: (:),
   ..args,
@@ -1761,6 +1895,7 @@
     description-config, /** new ver0.3.0 */
     body-margin, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.default,
   )
@@ -1801,6 +1936,7 @@
   description-config: auto, /** new ver0.3.0 */
   body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   ..args,
 ) = {
   return get-list-enum-method(
@@ -1839,6 +1975,7 @@
     description-config, /** new ver0.3.0 */
     body-margin, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.default,
   )
@@ -1878,6 +2015,7 @@
   description-config: none, /** new ver0.3.0 */
   body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   ..args,
 ) = {
   return get-list-enum-method(
@@ -1915,6 +2053,7 @@
     description-config, /** new ver0.3.0 */
     body-margin, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.default,
   )
@@ -1952,6 +2091,7 @@
   description-config: none, /** new ver0.3.0 */
   body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   ..args,
 ) = {
   return get-list-enum-method(
@@ -1989,6 +2129,7 @@
     description-config, /** new ver0.3.0 */
     body-margin, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.default,
   )
@@ -2025,6 +2166,7 @@
   description-config: none, /** new ver0.3.0 */
   body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   ..args,
 ) = {
   return get-list-enum-method(
@@ -2062,6 +2204,7 @@
     description-config, /** new ver0.3.0 */
     body-margin, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.default,
   )
@@ -2106,6 +2249,7 @@
   description-config: none, /** new ver0.3.0 */
   // body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   enum-config: (:),
   list-config: (:),
   ..args,
@@ -2145,6 +2289,7 @@
     description-config, /** new ver0.3.0 */
     auto, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.inline,
   )
@@ -2179,6 +2324,7 @@
   description-config: none, /** new ver0.3.0 */
   // body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   enum-config: (:),
   list-config: (:),
   ..args,
@@ -2215,6 +2361,7 @@
     description-config, /** new ver0.3.0 */
     auto, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.inline,
   )
@@ -2248,6 +2395,7 @@
   description-config: none, /** new ver0.3.0 */
   // body-margin: auto, /*new new ver0.3.0*/
   whole-spacing: auto, /*new new ver0.3.0*/
+  extra-content: none, /*new new ver0.3.0*/
   enum-config: (:),
   list-config: (:),
   ..args,
@@ -2284,6 +2432,7 @@
     description-config, /** new ver0.3.0 */
     auto, /*new new ver0.3.0*/
     whole-spacing, /*new new ver0.3.0*/
+    extra-content, /*new new ver0.3.0*/
     ..args,
     style-type: ExportType.inline,
   )

@@ -32,6 +32,7 @@
   "body-margin",
   "for-elem",
   "hanging-type", // classic, paragraph; for all, only index = 1 will be used
+  "extra-content",
 )
 
 /// All the supported arguments (excluding `text-args`) for the `item` method

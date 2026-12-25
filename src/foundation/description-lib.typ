@@ -7,14 +7,18 @@
   "separator", // content
   "prefix", // content
   "suffix", // content
-  "style", // horizontal, stacked, plain, hanging, auto
   // "marker", // TODO
   // "numbering", // TODO
   "hanging-indent", // length
   "enable-first-par", // bool
-  "term-width", // dict
   "term-align", // alignment
   "checklist", // bool
+  // only for verifying
+  "term-width", // dict
+  "style", // horizontal, stacked, plain, hanging, auto
+  "format",
+  "term-format",
+  "description-format",
 )
 
 #let DescStyle = (

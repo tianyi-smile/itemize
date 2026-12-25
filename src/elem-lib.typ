@@ -201,6 +201,7 @@
       it.description-config, //0.3.0
       it.body-margin, //0.3.0
       it.whole-spacing, //0.3.0
+      it.extra-content,
       ..it.args,
     )
   },
@@ -243,6 +244,12 @@
     field("step", types.any, default: auto, folds: false),
     field("label-inset", types.any, default: auto, folds: false),
     field("first-line-inset", types.any, default: auto, folds: false),
+    field(
+      "extra-content",
+      types.wrap(types.union(dictionary, auto, none), fold: fold),
+      default: none,
+      folds: true,
+    ),
     field(
       "description-config",
       types.wrap(types.union(dictionary, auto, none), fold: fold),
@@ -295,6 +302,7 @@
   step: auto, /** new ver0.3.0 */
   label-inset: auto, /** new ver0.3.0 */
   first-line-inset: auto, /** new ver0.3.0 */
+  extra-content: none, /*new new ver0.3.0*/
   description-config: none,
 )
 #let set_elem-enum-list(
@@ -327,6 +335,7 @@
   step: none, /** new ver0.3.0 */
   label-inset: none, /** new ver0.3.0 */
   first-line-inset: none, /** new ver0.3.0 */
+  extra-content: none, /*new new ver0.3.0*/
   description-config: none,
   ..args,
 ) = doc => {
@@ -355,6 +364,7 @@
       and description-config == none
       and checklist == false
       and hanging-type == none
+      and extra-content == none
       and args.named().len() == 0
   )
   let dic = {
@@ -429,6 +439,9 @@
     }
     if hanging-type != none {
       (hanging-type: hanging-type)
+    }
+    if extra-content != none {
+      (extra-content: extra-content)
     }
   }
   show: e.set_(
