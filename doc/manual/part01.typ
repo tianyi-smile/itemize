@@ -16,10 +16,10 @@
 
 == Features
 
-- [N] *New features* in version 0.3.0.
-- [E] *Enhancements* in version 0.3.0.
-- [!] *Breaking changes* in version 0.3.0.
-- [M] *Minor changes* in version 0.3.0.
+- [N] *New features* in #itemize.
+- [E] *Enhancements* in #itemize.
+- [!] *Breaking changes* in #itemize.
+- [M] *Minor changes* in #itemize.
 
 Using `itemize`, you can customize the _label_\s and _bodie_\s of #m.builtin("enum") and #m.builtin("list") for each *level* and each *item*. Currently, the package offers the following features:
 - / Item label formatting:
@@ -55,6 +55,11 @@ Using `itemize`, you can customize the _label_\s and _bodie_\s of #m.builtin("en
       - [N] For the `default-*` methods, add @cmd:default-enum-list.hanging-type to set the hanging indent type.
       - [M] The `line-indent` and `hanging-indent` parameters are independent of `par.first-line-indent`, `par.hanging-indent`.
       - [!] Paragraphs inside `block-level` elements that appear in the item body are not processed.
+- / Extra content:
+    - [N] Adding extra content to the item body: @cmd:default-enum-list.extra-content.
+      - Allow adding content before and after the item body.
+      - Allow adding content before and after the first paragraph of the item body (still remaining part of the first paragraph).
+      - Allow adding content after the first paragraph as a new paragraph.
 - / Referencing #m.builtin("enum") number and item label:
     - Enable references to #m.builtin("enum") numbers by configuring through the method @cmd:config:ref.
       - [N] Support relative form references.

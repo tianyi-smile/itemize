@@ -2,12 +2,7 @@
 
 #show: el.config.ref.with(no-label-warning: true)
 
-#show: m.mantys(
-  ..toml("../../typst.toml"),
-  show-outline: true,
-  show-index: false,
-  title: [`itemize`],
-)
+#show: mantys
 
 #set page(
   paper: "a4",
@@ -15,7 +10,7 @@
   footer: context {
     if counter(page).get().first() > 1 [
       #set text(8pt, fill: splash.seaborn.dark.gray)
-      *`itemize`* #el.adv.version #h(1fr) #counter(page).display()
+      #m.package(doc.package.name) #doc.package.version #h(1fr) #counter(page).display()
     ]
   },
 )
@@ -31,10 +26,7 @@
 
 == Basic usage
 The `itemize` package allows users to easily customize #m.builtin("enum") and #m.builtin("list"). To use this package, include the following at the beginning of your document:
-
-```typst
-#import "@preview/itemize:0.3.0" as el
-```
+#raw(lang: "typ", block: true, "#import \"@preview/" + itemize.text + "\"" + " as el")
 Use the method @cmd:default-enum-list to override the native behavior of #m.builtin("enum") and #m.builtin("list") by adding the following at the beginning of your document:
 
 ```typst
@@ -50,7 +42,7 @@ Or use
 to only apply the #m.builtin("enum") and #m.builtin("list") in `/* content */`.
 
 #warning-alert()[
-  #m.changed(0,3,0)`itemize:0.3.0` requires at least Typst 0.15.1.
+  #m.changed(0, 3, 0)#itemize requires at least Typst 0.15.1.
 ]
 
 Now you can use #m.builtin("enum") and #m.builtin("list") as usual. `itemize` revises some default behaviors of #m.builtin("enum") and #m.builtin("list") (of Typst 0.15.1):

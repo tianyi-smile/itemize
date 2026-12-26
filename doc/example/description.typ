@@ -7,7 +7,7 @@
   - / #box([Windows]): #lorem(10)
 
       #lorem(10)
-  - / MacOS: #lorem(6)
+  - / MacOS: #lorem(10)
   - / Linux: #lorem(6)
   + / Markdown: #lorem(10)
   + / Latex: #lorem(6)

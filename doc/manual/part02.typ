@@ -29,7 +29,7 @@ In the `*-enum-list` (`*-enum`, `*-list`) methods, most parameters support being
   - If the last element of the array is `LOOP`, the values in the array will be used cyclically;
   - otherwise, the last element's value applies to subsequent levels.
   - The value of each element of the array is usually one of the values allowed by the parameter.
-  - If the parameter allows setting the style of an individual item (i.e., it is a #llp), then an element of the array may itself be an `array`, used to set the style of the items at the current level: for example, if the element at index `l` is an array `arrayItem`, then the element at index `n` of `arrayItem` sets the style of the `(n + 1)`-th item at level `l + 1`. Similarly,
+  - If the parameter allows setting the style of an individual item (i.e., it is #llp), then an element of the array may itself be an `array`, used to set the style of the items at the current level: for example, if the element at index `l` is an array `arrayItem`, then the element at index `n` of `arrayItem` sets the style of the `(n + 1)`-th item at level `l + 1`. Similarly,
     - If the last element of `arrayItem` is `LOOP`, the values in the array will be used cyclically for other indexes of items;
     - otherwise, the last element's value applies to subsequent indexes of items.
 
@@ -38,12 +38,14 @@ For example: the `fill` parameter in @cmd:default-enum-list.args sets the color 
 
 
 - `function` (level-property): If it is a `function`, its form is `it => value`, where `value` is one of the values allowed by the parameter (in most cases).
-  - If the parameter allows setting the style of an individual item (i.e., it is a #llp), then `value` may be an `array`, where each element sets the style of the item at the corresponding index.
+  - If the parameter allows setting the style of an individual item (i.e., it is #llp), then `value` may be an `array`, where each element sets the style of the item at the corresponding index.
   - You can usually access the relevant values provided by `itemize` through the keys available on `it`, for example:
     - `it.level`: The level of the item, starting from 1.
-    - `it.n-last`: The index of the last item in the current level.
-    - `it.e`: The field of the current construct element (#m.builtin("enum") or #m.builtin("list")), but excluding the `children`.
-    - `it.n`: The index of the item, starting from 1, when the parameter is #llp.
+    - `it.n-last`: The index of the last item in the current level, i.e. the number of items in the current level.
+    - `it.e` (since ver0.3.0): The field of the current construct element (#m.builtin("enum") or #m.builtin("list")), but excluding the `children`; e.g. `it.e.spacing`, `it.e.body-indent`, `it.e.tight`, etc.
+    - `it.n`: The index of the item, starting from 1.
+    - `it.tag` (since ver0.3.0): The tag of the current item if it is #lp.
+    - `it.elem-tag` (since ver0.3.0): The tag of the current enum or list if it is #llp.
     ... (For more accessible values, see the API Reference (@sec:api).)
 #example(read("../example/level-func-arg.typ"))
 
@@ -51,18 +53,18 @@ For example: the `fill` parameter in @cmd:default-enum-list.args sets the color 
   If the parameter is #lp, the `function` (level-property) can generally access:
   - `it.level`: The level of the item, starting from 1.
   - `it.n-last`: The index of the last item in the current level.
-  - `it.elem-tag` (since ver0.3.0): The tag of the current enum or list.
-  - `it.e` (since ver0.3.0): The field of the current construct element (#m.builtin("enum") or #m.builtin("list")), but excluding the `children`.
-  - `it.hanging-type` (since ver0.3.0): The hanging type of the current level.
+  - [N] `it.elem-tag` (since ver0.3.0): The tag of the current enum or list.
+  - [N] `it.e` (since ver0.3.0): The field of the current construct element (#m.builtin("enum") or #m.builtin("list")), but excluding the `children`.
+  - [N] `it.hanging-type` (since ver0.3.0): The hanging type of the current level.
+  - [N] `it.parent` (since ver0.3.2): The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`).
+  - [N] `it.get` (since ver0.3.2): Access the parameter info (see `it.parent`) of the current list's ancestors by level.
 
-  If it is #llp, the following can also be accessed:
+  If it is further #llp, the following can also be accessed:
   - `it.n`: The index of the item, starting from 1.
-  - `it.tag` (since ver0.3.0): The tag of the current item.
-  - `it.marker` (since ver0.3.0): The marker of the current label if it is a #m.builtin("list").
-  - `it.number` (since ver0.3.0): The number of the current label if it is a #m.builtin("enum").
+  - [N] `it.tag` (since ver0.3.0): The tag of the current item.
+  - [N] `it.marker` (since ver0.3.0): The marker of the current label if it is a #m.builtin("list").
+  - [N] `it.number` (since ver0.3.0): The number of the current label if it is a #m.builtin("enum").
   For horizontal spacing parameters
-  - [N] `it.parent` (since ver0.3.0): the parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, and the horizontal margin parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
-  - [!] `it.get` (since ver0.3.0): access the parameter info of the current list's ancestors by level
   - [N] For `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`: you can access `label-width` (`max`, `current`)
   - [N] For `first-line-inset`, `line-indent`, `hanging-indent`: you can access `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`)
 ]
@@ -557,6 +559,56 @@ Its complete form is
 
   #example(read("../example/body-format-inner-green.typ"))
   #example(read("../example/body-format-outer-blue.typ"))
+
+
+== Extra content
+
+#m.since((0, 3, 2))@cmd:default-enum-list.extra-content is allowed to add content inside the item body. Its complete form is
+#dic-args(
+  prefix: (dictionary, array, function, (default: none)),
+  suffix: (dictionary, array, function, (default: none)),
+  first-line-prefix: (dictionary, array, function, (default: none)),
+  first-line-suffix: (dictionary, array, function, (default: none)),
+  first-line-append: (dictionary, array, function, (default: none)),
+)
+- All the keys are #llp.
+- It can be `none` (or `()`, `(:)`), meaning that no content will be added.
+- `prefix`, `suffix`: The content to add before and after the `item body`:
+  ```
+  [prefix][item body][suffix]
+  ```
+  `prefix`, `suffix` can be any `content`.
+  #example(read("../example/extra-content-body.typ"))
+- Building on the above (`[prefix][item body][suffix]`), if it has a first paragraph, then
+  - `first-line-prefix` and `first-line-suffix` are added to the beginning and end of the first paragraph respectively (still remaining part of the first paragraph).
+    - *Note*. In particular, this requires that `first-line-prefix` and `first-line-suffix` must not be paragraphs (determined by Typst; these two values will be ignored in that case if they are paragraphs or `block-level` elements).
+  - `first-line-append` is added after the first paragraph as a new paragraph; it can be any `content`.
+  - If there is no first paragraph, then `first-line-prefix`, `first-line-suffix` and `first-line-append` are ignored.
+
+  #example(read("../example/extra-content-line.typ"))
+
+#info-alert[
+  When `prefix` and `first-line-prefix` are present,
+  - If `prefix` cannot become the first paragraph of the item body, `first-line-prefix` will be ignored.
+  - If `prefix` can form the first paragraph with the item body, `first-line-prefix` will be added before `prefix`.
+    - Additionally, if `prefix` itself forms the first paragraph of the item body, then `first-line-prefix` will be added before `prefix`; `first-line-suffix` will be added after `prefix`; the same applies to `first-line-append`.
+    - If you want `prefix` itself to form a paragraph, but at the same time do not want it treated as the first paragraph, you need to wrap it in a `block` or other block-element.
+    - *Note*: (possibly strange behavior) in this case, according to Typst's style application rules, if `prefix` itself has styles (such as `set par`, `set text`, `set align` and other text styles, or is wrapped in such styles), then those styles will simultaneously affect `first-line-prefix`, `first-line-suffix` and `first-line-append`.
+    #example(read("../example/extra-content-1.typ"))
+
+    #example(read("../example/extra-content-2.typ"))
+
+  If you do not want such style application to occur, there are several possible solutions:
+  - Wrap `prefix` in a `box` (if `prefix`'s text does not wrap across lines).
+  - If it is only text style application (such as `set text`, `set lower`, etc.), you can add a `box()` after the `prefix` text.
+  #example(read("../example/extra-content-fix.typ"))
+]
+
+We can better control lists with this parameter. For example, the following example allows querying whether a list still contains a list, and if there is a list, adds text after the first paragraph of the list.
+
+#example(read("../example/extra-content-dir-tree.typ"))
+
+
 == Horizontal spacing setting
 
 === Indentation of item

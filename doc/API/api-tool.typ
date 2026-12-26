@@ -62,6 +62,8 @@
 ///         - `it.elem-tag`: The tag of the `enum` or `list`.
 ///         - `it.e`: The construct function (`enum` or `list`) of the item.
 ///         - `it.hanging-type`: The hanging type of the current level.
+///         - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`).
+///         - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level.
 ///       - Example: In the following, for the same level of `enum`s or `list`s, if they are marked as "auto-label" (with the help of `el.item(elem-tag: ...)`), then they will share the same maximum label width.
 ///         ```typst
 ///         #show: el.default-enum-list.with(auto-label-width: auto)
@@ -103,6 +105,8 @@
 ///       - `it.elem-tag`: The tag of the `enum` or `list`.
 ///       - `it.e`: The construct function (`enum` or `list`) of the item.
 ///       - `it.hanging-type`: The hanging type of the current level.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`).
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level.
 ///     - Example: Using `it.elem-tag`, specify which `enum` continues to use the previous enum's numbers.
 ///       ```typst
 ///       #show: el.default-enum-list.with(auto-resuming: auto)
@@ -201,6 +205,7 @@
 ///     - label-align (`auto`, `alignment`, `array`, `function`, `none`): The `alignment` that enum numbers and list markers should have. In general, this parameter is used to set *horizontal* alignment for label. If want 2D-alignment, then see @cmd:default-enum-list.label-baseline.
 ///     - label-width (`auto`, `relative`, `"max"`, `dictionary`, `function`, `array`, `none`): Render the width of the label.
 ///     - body-format (`dictionary`, `array`, `function`, `none`): Customize item bodies.
+///     - extra-content (`dictionary`, `array`, `function`, `none`): Add content to the item body.
 ///     - label-format (`dictionary`, `array`, `function`, `none`): Customize item labels.
 ///     - label-baseline (`auto`, `relative`, `"center"`, `"top"`, `"bottom"`, `"baseline"`, `"top-item"`, `"horizon-item"`, `"bottom-item"`, `dictionary`, `array`, `function`, `none`): Set the baseline style of the label body.
 ///     - body-margin (`auto`, `relative`, `dictionary`, `array`, `function`, `none`): The left and right margin of the current item body. Based on the `itemize` design, `label-indent`, the label's content, `body-indent` are belong to the label's body. For `ltr`, the left margin starts from the left of the label's body; for `rtl`, the right margin starts from the right of the label's body.

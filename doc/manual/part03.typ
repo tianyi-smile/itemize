@@ -155,8 +155,10 @@ To enable this feature, set @cmd:default-enum-list.auto-resuming (#lp) to `auto`
 #m.since((0, 2, 0)) If @cmd:default-enum-list.auto-resuming (#lp) is set to `true`, then all enum numbers will continue from the previous ones.
 #example(read("../example/auto-resuming-true.typ"))
 
-#m.since((0, 3, 0)) Also, using `function` (level-property), you can specify which #m.builtin("enum") continues to use the previous enum's numbers.
+#m.since((0, 3, 0)) Also, using `function` (level-property) or `array` (level-property), you can specify which #m.builtin("enum") continues to use the previous enum's numbers.
 #example(read("../example/auto-resuming-function.typ"))
+
+#example(read("../example/auto-resuming-array.typ"))
 
 #warning-alert()[
   If `auto-resuming` is not `none` or `false`, the method `default-enum-list(auto-resuming: ...)` cannot be used nested.
@@ -305,7 +307,7 @@ Configure the description list through @cmd:default-enum-list.description-config
   - `"hanging"`: Hanging description list. The `term-body` and `description-body` are displayed in a single paragraph, but `hanging-indent` is `2em` in default. The same as native Typst `terms`.
   - `"stacked"`: Stacked description list. The `term-body` and `description-body` are displayed as two start-aligned paragraphs, respectively.
   - `"horizontal"`: Horizontal description list. The `term-body` and `description-body` are displayed in a single paragraph, but `description-body` will be indented and aligned according to `term-width` (by default, using the maximum width of the `term-body`).
-  #example(read("../example/description.typ"))
+  #example(read("../example/description.typ"), breakable: true)
   #info-alert()[
     Using `description-config` or `elem-tag` in @cmd:item.args, you can change the style of the description list individually.
     #example(read("../example/description-config-elem-tag.typ"))
