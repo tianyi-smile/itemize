@@ -216,8 +216,16 @@
           prevent-recursion-meta = par-flag-meta
         }
         _body = {
-          prevent-recursion-meta
-          it.body
+          if (align.alignment.x) != center {
+            prevent-recursion-meta
+            if line-indent != auto { h(line-indent) }
+            h(par-line-indent)
+            h(0pt, weak: true)
+            it.body
+          } else {
+            prevent-recursion-meta
+            it.body
+          }
         }
         [#par(..fields, _body)#_label]
       }
