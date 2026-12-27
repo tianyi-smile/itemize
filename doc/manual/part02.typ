@@ -34,7 +34,7 @@ In the `*-enum-list` (`*-enum`, `*-list`) methods, most parameters support being
     - otherwise, the last element's value applies to subsequent indexes of items.
 
 For example: the `fill` parameter in @cmd:default-enum-list.args sets the color of the item label, and it is #llp.
-#example(read("../example/level-array-arg.typ"))
+#example(read("../example/level-array-arg.typ"), breakable: true)
 
 
 - `function` (level-property): If it is a `function`, its form is `it => value`, where `value` is one of the values allowed by the parameter (in most cases).
@@ -56,7 +56,11 @@ For example: the `fill` parameter in @cmd:default-enum-list.args sets the color 
   - [N] `it.elem-tag` (since ver0.3.0): The tag of the current enum or list.
   - [N] `it.e` (since ver0.3.0): The field of the current construct element (#m.builtin("enum") or #m.builtin("list")), but excluding the `children`.
   - [N] `it.hanging-type` (since ver0.3.0): The hanging type of the current level.
-  - [N] `it.parent` (since ver0.3.2): The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`).
+  - [N] `it.parent` (since ver0.3.2): The parameter info of the parent containing the current list: 
+    - the parent's construction element `e`, 
+    - the item `n` where the parent is located, 
+    - the number of items `n-last`, 
+    - the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`).
   - [N] `it.get` (since ver0.3.2): Access the parameter info (see `it.parent`) of the current list's ancestors by level.
 
   If it is further #llp, the following can also be accessed:
