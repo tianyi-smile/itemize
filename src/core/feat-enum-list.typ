@@ -66,6 +66,7 @@
   step: auto, /** new ver0.3.0 */
   label-inset: auto, /** new ver0.3.0 */
   first-line-inset: auto, /** new ver0.3.0 */
+  extra-content: none, /** new ver0.3.0, prefix, suffix, first-line-prefix, first-line-suffix, first-line-append*/
   // parent number
   base-parent-number: (), /** internal: new ver0.3.0 */
   // parent box info
@@ -148,6 +149,7 @@
       description-config: description-config, /** new ver0.3.0 */
       body-margin: body-margin, /*new new ver0.3.0*/
       whole-spacing: whole-spacing, /*new new ver0.3.0*/
+      extra-content: extra-content, /*new new ver0.3.0*/
       // for levels (to void "layout did not converge within 5 attempts")
       curr-level: curr-level + 1,
       curr-enum-level: curr-enum-level + 1,
@@ -244,8 +246,8 @@
     let curr-e-args = (e: curr-e-field) // curr-field
 
     // current item's fields
-    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
-    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
+    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
+    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
 
     // feat: hanging-type
     let _hanging-type = parse-hanging-type(
@@ -635,6 +637,19 @@
       elem: elem,
     ))
 
+    // extra content
+    let extra-dic = get-extra-content(
+      extra-content,
+      enum-config-args.extra-content,
+      get-item-config(item-args.extra-content),
+      rel-level,
+      curr-enum-level,
+      level-item,
+      args-with-tags,
+      args-with-tags-item,
+    )
+
+    // checklist setting
     let setting-from-checklist = setting-checklist.get()
     let checklist-info = parse-checklist(
       rel-level,
@@ -751,14 +766,14 @@
       let curr-label-width-args = (label-width: (max: number-max-width, current: box-width))
 
       // h-spacing: label-indent, label-inset, body-indent, indent
-      let _label-indent = curr-label-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _label-inset = curr-label-inset(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _body-indent = curr-body-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _indent = curr-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
+      let _label-indent = curr-label-indent(i, ..curr-label-width-args).to-absolute()
+      let _label-inset = curr-label-inset(i, ..curr-label-width-args).to-absolute()
+      let _body-indent = curr-body-indent(i, ..curr-label-width-args).to-absolute()
+      let _indent = curr-indent(i, ..curr-label-width-args).to-absolute()
       if _indent < min-indent { min-indent = _indent }
 
       // parse body-margin
-      let _body-margin = curr-body-margin(i, ..curr-label-width-args, ..parent-elem-args)
+      let _body-margin = curr-body-margin(i, ..curr-label-width-args)
 
       let start-margin = _body-margin.at(dir)
 
@@ -878,11 +893,17 @@
       //   }
       // }
 
+      // extra content
+      let extra = extra-dic(i)
+      let prefix = extra.at("prefix", default: none)
+      let suffix = extra.at("suffix", default: none)
+      let prefix-blank = detect-body-type([#prefix])
+      let suffix-blank = detect-body-type([#suffix])
+
       let (body, inline) = parse-item-body.at(i)
 
       // flag: show in same-line (like: 1.a.I.)
-      let is-holding = inline == InlineType.list // enum or list
-      let is-description = inline == InlineType.description
+      let is-holding = prefix-blank.inline == InlineType.blank and inline == InlineType.list // enum or list
       let is-same-line-style = is-holding and (same-line-style != auto)
       if is-same-line-style {
         baseline-at = auto
@@ -921,10 +942,10 @@
       )
 
       // paragraph spacing: hanging-indent, first-line-indent, line-indent
-      let _first-line-inset = curr-first-line-inset(i, ..parent-elem-args, ..h-spacing-args).to-absolute()
-      let _temp-line-indent = curr-line-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _first-line-inset = curr-first-line-inset(i, ..h-spacing-args).to-absolute()
+      let _temp-line-indent = curr-line-indent(i, ..h-spacing-args)
       let _line-indent = if _temp-line-indent == auto { auto } else { _temp-line-indent.to-absolute() }
-      let _temp-hanging-indent = curr-hanging-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _temp-hanging-indent = curr-hanging-indent(i, ..h-spacing-args)
       let _hanging-indent = if _temp-hanging-indent == auto { auto } else { _temp-hanging-indent.to-absolute() }
 
       let curr-whole-top-inset = if i == 0 { whole-top-inset } else { 0pt }
@@ -953,7 +974,11 @@
       let label-tag = v-line-tag(height: above-height + below-height, baseline: below-height) // for first-line (impact-first-line)
 
       let inner-block(body) = if (
-        inner-border != (:) and inline != InlineType.blank
+        inner-border != (:)
+          and (
+            inline != InlineType.blank
+              or (prefix-blank.inline != InlineType.blank or suffix-blank.inline != InlineType.blank)
+          )
       ) {
         show pad.where(label: prevent-recursion-label): set block(
           ..default-block-args,
@@ -1004,6 +1029,11 @@
         my-first-line-inset: auto,
         enable-process: false,
         label-cell-inset: label-cell-width,
+        first-line-prefix: extra.at("first-line-prefix", default: none),
+        first-line-suffix: extra.at("first-line-suffix", default: none),
+        first-line-append: extra.at("first-line-append", default: none),
+        prefix: prefix,
+        suffix: suffix,
       ) = process-body-par(
         doc,
         enable-strong-par: enable-strong-par,
@@ -1016,17 +1046,31 @@
         first-line-inset: _first-line-inset,
         start-normal-par: is-holding,
         label-tag: if impact-first-line { label-tag },
+        first-line-prefix: first-line-prefix,
+        first-line-suffix: first-line-suffix,
+        first-line-append: first-line-append,
+        prefix: prefix,
+        suffix: suffix,
       )
 
       let item-content = {
-        // feat: description list
-        show: process-description(
-          start-margin: start-margin-len,
-          process-par: process-par.with(
-            label-cell-inset: 0pt,
-          ),
-        )(i)
-        body
+        if prefix == none or prefix-blank.inline == InlineType.blank {
+          // feat: description list
+          show: process-description(
+            start-margin: start-margin-len,
+            process-par: process-par.with(
+              label-cell-inset: 0pt,
+              first-line-prefix: none,
+              first-line-suffix: none,
+              first-line-append: none,
+              prefix: none,
+              suffix: none,
+            ),
+          )(i)
+          body
+        } else {
+          body
+        }
       }
 
       let is-same-line-next-list = (
@@ -1100,14 +1144,14 @@
           let body-baseline-meta = if (
             i == 0 and not is-holding and not is-prior-label-v-align and is-same-line-next-list
           ) {
-            show func-layout.where(label: prevent-recursion-label): set block(
-              ..default-block-args,
-              height: 0pt,
-              width: 0pt,
-              below: 0pt,
-              above: 0pt,
-              // fill: gray, // debug
-            )
+            // show func-layout.where(label: prevent-recursion-label): set block(
+            //   ..default-block-args,
+            //   height: 0pt,
+            //   width: 0pt,
+            //   below: 0pt,
+            //   above: 0pt,
+            //   // fill: gray, // debug
+            // )
             [#place[#layout(it => {
                   // measure the first line height of the body
                   // not correct when figure.placement = auto or place.float = true and (alignment = auto)
@@ -1158,7 +1202,7 @@
             is-prior-label-v-align: all-prior-label-v-align,
             base-parent-number: base-parent-number + ((n: i, number: child-number),),
             parent-box-info: curr-parent-box-info,
-            parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i),),
+            parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i) + (n-last: len),),
           )
           show: inner-format
           show: process-par
@@ -1316,6 +1360,7 @@
   step: auto, /** new ver0.3.0 */
   label-inset: auto, /** new ver0.3.0 */
   first-line-inset: auto, /** new ver0.3.0 */
+  extra-content: none, /** new ver0.3.0, prefix, suffix, first-line-prefix, first-line-suffix, first-line-append*/
   // parent number
   base-parent-number: (), /** internal: new ver0.3.0 */
   // parent box info
@@ -1396,6 +1441,7 @@
       description-config: description-config, /** new ver0.3.0 */
       body-margin: body-margin, /*new new ver0.3.0*/
       whole-spacing: whole-spacing, /*new new ver0.3.0*/
+      extra-content: extra-content, /*new new ver0.3.0*/
       // for levels (to void "layout did not converge within 5 attempts")
       curr-level: curr-level + 1,
       curr-enum-level: curr-enum-level,
@@ -1500,8 +1546,8 @@
     let curr-e-args = (e: curr-e-field) // curr-field
 
     // current item's fields
-    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
-    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
+    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
+    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
 
     let _hanging-type = parse-hanging-type(
       rel-level,
@@ -1775,6 +1821,18 @@
       ..args-with-tags,
     )
 
+    // extra content
+    let extra-dic = get-extra-content(
+      extra-content,
+      list-config-args.extra-content,
+      get-item-config(item-args.extra-content),
+      rel-level,
+      curr-list-level,
+      level-item,
+      args-with-tags,
+      args-with-tags-item,
+    )
+
     // description setting
     let desc-items = parse-item-body.map(it => {
       let item = it.at("desc", default: none)
@@ -1881,14 +1939,14 @@
       let curr-label-width-args = (label-width: (max: marker-max-width, current: box-width))
 
       // h-spacing: label-indent, label-inset, body-indent, indent
-      let _label-indent = curr-label-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _label-inset = curr-label-inset(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _body-indent = curr-body-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _indent = curr-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
+      let _label-indent = curr-label-indent(i, ..curr-label-width-args).to-absolute()
+      let _label-inset = curr-label-inset(i, ..curr-label-width-args).to-absolute()
+      let _body-indent = curr-body-indent(i, ..curr-label-width-args).to-absolute()
+      let _indent = curr-indent(i, ..curr-label-width-args).to-absolute()
       if _indent < min-indent { min-indent = _indent }
 
       // parse body-margin
-      let _body-margin = curr-body-margin(i, ..curr-label-width-args, ..parent-elem-args)
+      let _body-margin = curr-body-margin(i, ..curr-label-width-args)
 
       let start-margin = _body-margin.at(dir)
 
@@ -1982,6 +2040,13 @@
         (:)
       }
 
+      // extra content
+      let extra = extra-dic(i)
+      let prefix = extra.at("prefix", default: none)
+      let suffix = extra.at("suffix", default: none)
+      let prefix-blank = detect-body-type([#prefix])
+      let suffix-blank = detect-body-type([#suffix])
+
       let (body, inline, ..checklist-item) = parse-item-body.at(i)
 
       let (checklist-format, checklist-baseline) = if checklist-item != (:) {
@@ -2013,8 +2078,7 @@
       }
 
       // flag: show in same-line (like: 1.a.I.)
-      let is-holding = inline == InlineType.list // enum or list
-      let is-description = inline == InlineType.description
+      let is-holding = prefix-blank.inline == InlineType.blank and inline == InlineType.list // enum or list
       let is-same-line-style = is-holding and (same-line-style != auto)
       if is-same-line-style {
         baseline-at = auto
@@ -2053,10 +2117,10 @@
       )
 
       // paragraph spacing: hanging-indent, first-line-indent, line-indent
-      let _first-line-inset = curr-first-line-inset(i, ..parent-elem-args, ..h-spacing-args).to-absolute()
-      let _temp-line-indent = curr-line-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _first-line-inset = curr-first-line-inset(i, ..h-spacing-args).to-absolute()
+      let _temp-line-indent = curr-line-indent(i, ..h-spacing-args)
       let _line-indent = if _temp-line-indent == auto { auto } else { _temp-line-indent.to-absolute() }
-      let _temp-hanging-indent = curr-hanging-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _temp-hanging-indent = curr-hanging-indent(i, ..h-spacing-args)
       let _hanging-indent = if _temp-hanging-indent == auto { auto } else { _temp-hanging-indent.to-absolute() }
 
       let curr-whole-top-inset = if i == 0 { whole-top-inset } else { 0pt }
@@ -2085,7 +2149,11 @@
       let label-tag = v-line-tag(height: above-height + below-height, baseline: below-height) // for first-line (impact-first-line)
 
       let inner-block(body) = if (
-        inner-border != (:) and inline != InlineType.blank
+        inner-border != (:)
+          and (
+            inline != InlineType.blank
+              or (prefix-blank.inline != InlineType.blank or suffix-blank.inline != InlineType.blank)
+          )
       ) {
         show pad.where(label: prevent-recursion-label): set block(
           ..default-block-args,
@@ -2141,6 +2209,11 @@
         my-first-line-inset: auto,
         enable-process: false,
         label-cell-inset: label-cell-width,
+        first-line-prefix: extra.at("first-line-prefix", default: none),
+        first-line-suffix: extra.at("first-line-suffix", default: none),
+        first-line-append: extra.at("first-line-append", default: none),
+        prefix: prefix,
+        suffix: suffix,
       ) = process-body-par(
         doc,
         enable-strong-par: enable-strong-par,
@@ -2153,17 +2226,31 @@
         first-line-inset: _first-line-inset,
         start-normal-par: is-holding,
         label-tag: if impact-first-line { label-tag },
+        first-line-prefix: first-line-prefix,
+        first-line-suffix: first-line-suffix,
+        first-line-append: first-line-append,
+        prefix: prefix,
+        suffix: suffix,
       )
 
       let item-content = {
-        // feat: description list
-        show: process-description(
-          start-margin: start-margin-len,
-          process-par: process-par.with(
-            label-cell-inset: 0pt,
-          ),
-        )(i)
-        body
+        if prefix == none or prefix-blank.inline == InlineType.blank {
+          // feat: description list
+          show: process-description(
+            start-margin: start-margin-len,
+            process-par: process-par.with(
+              label-cell-inset: 0pt,
+              first-line-prefix: none,
+              first-line-suffix: none,
+              first-line-append: none,
+              prefix: none,
+              suffix: none,
+            ),
+          )(i)
+          body
+        } else {
+          body
+        }
       }
 
       {
@@ -2286,7 +2373,7 @@
               is-prior-label-v-align: all-prior-label-v-align,
               base-parent-number: base-parent-number,
               parent-box-info: curr-parent-box-info,
-              parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i),),
+              parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i) + (n-last: len),),
             )
             show: inner-format
             show: process-par

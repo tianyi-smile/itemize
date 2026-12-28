@@ -1,4 +1,4 @@
-#let doc(code, preamble: "", scope: (:), style: "h") = {
+#let doc(code, preamble: "", scope: (:), style: "h", breakable: false) = {
   let hv = if style == "h" {
     (columns: (1fr, 1fr))
   } else {
@@ -40,7 +40,7 @@
           ]
         ],
         [
-          #block(radius: 0.5em, inset: 6pt, fill: white, width: 100%, breakable: false)[
+          #block(radius: 0.5em, inset: 6pt, fill: white, width: 100%, breakable: breakable)[
             #set par(justify: false)
             #set align(left)
             #eval(
@@ -55,17 +55,17 @@
   )
 }
 
-#let example(code, scope: (:), style: "h") = {
+#let example(code, scope: (:), style: "h", breakable: false) = {
   let preamble = if type(code) == content and code.func() == raw {
     `#import "../../lib.typ" as el`
   } else {
-    `#import "@local/itemize:0.3.0" as el`
+    `#import "../lib.typ" as el`
   }
   block(below: .65em)[*Example*]
-  doc(code, preamble: preamble, scope: scope, style: style)
+  doc(code, preamble: preamble, scope: scope, style: style, breakable: breakable)
 }
 
-#import "mantys/src/mantys.typ" as m: argument, codesnippet, info-alert, sourcecode, warning-alert
+#import "./mantys/src/mantys.typ" as m: argument, codesnippet, info-alert, sourcecode, warning-alert
 
 #let dic-args(..schema) = {
   `(`
@@ -127,3 +127,15 @@
 #let bp = m.type-box("base-property", theme-color.cyan)
 #let lp = m.type-box("level-property", theme-color.purple)
 #let llp = m.type-box("level-index-property", theme-color.orange)
+
+#let itemize-version = version(el.adv.version.split(".").map(it => int(it)))
+
+#let (doc, mantys) = m.mantys-init(
+  ..toml("../typst.toml"),
+  show-outline: true,
+  show-index: false,
+  title: [`itemize`],
+  version: itemize-version,
+)
+
+#let itemize = raw(doc.package.name + ":" + [#doc.package.version].text)

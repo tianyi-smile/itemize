@@ -139,6 +139,8 @@
 ///       - `it.elem-tag`: The tag of the `enum` or `list`.
 ///       - `it.e`: The construct function (`enum` or `list`) of the item.
 ///       - `it.hanging-type`: The hanging type of the current level.
+///       - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`).
+///       - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level.
 ///     - Example: Using `it.elem-tag`, specify which `enum` continues to use the previous enum's numbers.
 ///       ```typst
 ///       #show: el.default-enum-list.with(auto-resuming: auto)
@@ -195,6 +197,8 @@
 ///         - `it.elem-tag`: The tag of the `enum` or `list`.
 ///         - `it.e`: The construct function (`enum` or `list`) of the item.
 ///         - `it.hanging-type`: The hanging type of the current level.
+///         - `it.parent`: The parameter info of the parent containing the current list — the parent's construction element `e`, the item `n` where the parent is located, the number of items `n-last`, and the horizontal spacing parameters: `label-indent`, `label-inset`, `body-indent`, `indent`, `body-margin`, `label-width` (`max`, `current`).
+///         - `it.get`: Access the parameter info (see `it.parent`) of the current list's ancestors by level.
 ///       - Example: In the following, for the same level of `enum`s or `list`s, if they are marked as "auto-label" (with the help of `el.item(elem-tag: ...)`), then they will share the same maximum label width.
 ///         ```typst
 ///         #show: el.default-enum-list.with(auto-label-width: auto)

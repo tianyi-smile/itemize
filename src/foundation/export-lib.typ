@@ -25,3 +25,4 @@
 
 #import "hanging-type.typ": HangingType, parse-hanging-type
 
+#import "extra-content.typ": get-extra-content

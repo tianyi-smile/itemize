@@ -54,6 +54,7 @@
   step: auto, /** new ver0.3.0 */
   label-inset: auto, /** new ver0.3.0 */
   first-line-inset: auto, /** new ver0.3.0 */
+  extra-content: none, /** new ver0.3.0, prefix, suffix, first-line-prefix, first-line-suffix, first-line-append*/
   // parent number
   base-parent-number: (), /** internal: new ver0.3.0 */
   // parent box info
@@ -123,6 +124,7 @@
       step: step, /** new ver0.3.0 */
       label-inset: label-inset, /** new ver0.3.0 */
       first-line-inset: first-line-inset, /** new ver0.3.0 */
+      extra-content: extra-content, /*new new ver0.3.0*/
       // description-config: description-config, /** new ver0.3.0 */
       // body-margin: body-margin, /*new new ver0.3.0*/
       whole-spacing: whole-spacing, /*new new ver0.3.0*/
@@ -212,8 +214,8 @@
     let curr-e-args = (e: curr-e-field) // curr-field
 
     // current item's fields
-    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
-    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
+    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
+    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
 
     let _hanging-type = parse-hanging-type(
       rel-level,
@@ -261,7 +263,6 @@
     )
 
     args-with-tags.insert("number", n => numbers.at(n))
-    // args-with-tags-item.insert("number", n => numbers.at(n))
 
     // ref-numbering
     let (_ref-numbering, _full) = parse-ref-numbering(
@@ -454,6 +455,18 @@
       elem: elem,
     ))
 
+    // extra content
+    let extra-dic = get-extra-content(
+      extra-content,
+      enum-config-args.extra-content,
+      get-item-config(item-args.extra-content),
+      rel-level,
+      curr-enum-level,
+      level-item,
+      args-with-tags,
+      args-with-tags-item,
+    )
+
     // Used to determine whether the `above` and `below` attributes of `item-spacing` are used in the first and last items
     let pre-item-below-spacing = none
 
@@ -501,10 +514,10 @@
       let curr-label-width-args = (label-width: (max: number-max-width, current: box-width))
 
       // h-spacing: label-indent, label-inset, body-indent, indent
-      let _label-indent = curr-label-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _label-inset = curr-label-inset(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _body-indent = curr-body-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _indent = curr-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
+      let _label-indent = curr-label-indent(i, ..curr-label-width-args).to-absolute()
+      let _label-inset = curr-label-inset(i, ..curr-label-width-args).to-absolute()
+      let _body-indent = curr-body-indent(i, ..curr-label-width-args).to-absolute()
+      let _indent = curr-indent(i, ..curr-label-width-args).to-absolute()
 
       let h-spacing-args = (
         (
@@ -519,12 +532,17 @@
 
       let curr-text-style = (curr-body-style)(i)
 
+      // extra content
+      let extra = extra-dic(i)
+      let prefix = extra.at("prefix", default: none)
+      let suffix = extra.at("suffix", default: none)
+      let prefix-blank = detect-body-type([#prefix])
+      // let suffix-blank = detect-body-type([#suffix])
+
       let (body, inline) = parse-item-body.at(i)
 
       // flag: show in same-line (like: 1.a.I.)
-      let is-holding = inline == InlineType.list // enum or list
-
-      let is-description = inline == InlineType.description
+      let is-holding = prefix-blank.inline == InlineType.blank and inline == InlineType.list // enum or list
 
       let is-same-line-next-list = (
         get-the-next-list-flag(child, label-value: same-line-next-list-ID)
@@ -576,10 +594,10 @@
       )
 
       // paragraph spacing: hanging-indent, first-line-indent, line-indent
-      let _first-line-inset = curr-first-line-inset(i, ..parent-elem-args, ..h-spacing-args).to-absolute()
-      let _temp-line-indent = curr-line-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _first-line-inset = curr-first-line-inset(i, ..h-spacing-args).to-absolute()
+      let _temp-line-indent = curr-line-indent(i, ..h-spacing-args)
       let _line-indent = if _temp-line-indent == auto { auto } else { _temp-line-indent.to-absolute() }
-      let _temp-hanging-indent = curr-hanging-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _temp-hanging-indent = curr-hanging-indent(i, ..h-spacing-args)
       let _hanging-indent = if _temp-hanging-indent == auto { auto } else { _temp-hanging-indent.to-absolute() }
 
       let inner-format(body) = (curr-body-format.inner)(i)({
@@ -619,6 +637,11 @@
         my-first-line-inset: auto,
         enable-process: false,
         label-cell-inset: -label-cell-width - par-label-cell-width + if not is-holding { -_indent },
+        first-line-prefix: extra.at("first-line-prefix", default: none),
+        first-line-suffix: extra.at("first-line-suffix", default: none),
+        first-line-append: extra.at("first-line-append", default: none),
+        prefix: prefix,
+        suffix: suffix,
       ) = process-body-par(
         doc,
         enable-strong-par: enable-strong-par,
@@ -629,6 +652,11 @@
         hanging-indent: _hanging-indent,
         // first-line-inset: _first-line-inset,
         start-normal-par: is-holding,
+        first-line-prefix: first-line-prefix,
+        first-line-suffix: first-line-suffix,
+        first-line-append: first-line-append,
+        prefix: prefix,
+        suffix: suffix,
       )
 
       let label-cell = label-box-fix-baseline()
@@ -659,7 +687,7 @@
             // is-pre-list: is-holding,
             base-parent-number: base-parent-number + ((n: i, number: child-number),),
             parent-box-info: curr-parent-box-info,
-            parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i),),
+            parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i) + (n-last: len),),
           )
           inner-format(body)
         }
@@ -788,6 +816,7 @@
   step: auto, /** new ver0.3.0 */
   label-inset: auto, /** new ver0.3.0 */
   first-line-inset: auto, /** new ver0.3.0 */
+  extra-content: none, /** new ver0.3.0, prefix, suffix, first-line-prefix, first-line-suffix, first-line-append*/
   // parent number
   base-parent-number: (), /** internal: new ver0.3.0 */
   // parent box info
@@ -860,6 +889,7 @@
       // description-config: description-config, /** new ver0.3.0 */
       // body-margin: body-margin, /*new new ver0.3.0*/
       whole-spacing: whole-spacing, /*new new ver0.3.0*/
+      extra-content: extra-content, /*new new ver0.3.0*/
       // for levels (to void "layout did not converge within 5 attempts")
       curr-level: curr-level + 1,
       curr-enum-level: curr-enum-level,
@@ -949,8 +979,8 @@
     let curr-e-args = (e: curr-e-field) // curr-field
 
     // current item's fields
-    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
-    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args)
+    let args-with-tags = (tag: item-tag, elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
+    let args-with-tags-item = (elem-tag: item-elem-tag, n-last: len, ..curr-e-args, ..parent-elem-args)
 
     let _hanging-type = parse-hanging-type(
       rel-level,
@@ -1051,7 +1081,6 @@
     }
 
     args-with-tags.insert("marker", get-marker)
-    // args-with-tags-item.insert("marker", get-marker)
 
     let styled-markers = range(len).map(i => custom-text(i)((get-marker(i))))
 
@@ -1156,6 +1185,18 @@
       ..args-with-tags,
     )
 
+    // extra content
+    let extra-dic = get-extra-content(
+      extra-content,
+      list-config-args.extra-content,
+      get-item-config(item-args.extra-content),
+      rel-level,
+      curr-list-level,
+      level-item,
+      args-with-tags,
+      args-with-tags-item,
+    )
+
     let pre-item-below-spacing = none
     let first-is-holding
 
@@ -1201,10 +1242,10 @@
       let curr-label-width-args = (label-width: (max: marker-max-width, current: box-width))
 
       // h-spacing: label-indent, label-inset, body-indent, indent
-      let _label-indent = curr-label-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _label-inset = curr-label-inset(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _body-indent = curr-body-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
-      let _indent = curr-indent(i, ..curr-label-width-args, ..parent-elem-args).to-absolute()
+      let _label-indent = curr-label-indent(i, ..curr-label-width-args).to-absolute()
+      let _label-inset = curr-label-inset(i, ..curr-label-width-args).to-absolute()
+      let _body-indent = curr-body-indent(i, ..curr-label-width-args).to-absolute()
+      let _indent = curr-indent(i, ..curr-label-width-args).to-absolute()
 
       let h-spacing-args = (
         (
@@ -1218,7 +1259,15 @@
 
       let curr-text-style = (curr-body-style)(i)
 
+      // extra content
+      let extra = extra-dic(i)
+      let prefix = extra.at("prefix", default: none)
+      let suffix = extra.at("suffix", default: none)
+      let prefix-blank = detect-body-type([#prefix])
+      // let suffix-blank = detect-body-type([#suffix])
+
       let (body, inline, ..checklist-item) = parse-item-body.at(i)
+
       let checklist-format = if checklist-item != (:) {
         let checklist = checklist-item.at("checklist", default: none)
         if checklist != none {
@@ -1226,9 +1275,7 @@
         }
       }
 
-      let is-holding = inline == InlineType.list // enum or list
-
-      let is-description = inline == InlineType.description
+      let is-holding = prefix-blank.inline == InlineType.blank and inline == InlineType.list // enum or list
 
       let is-same-line-next-list = (
         get-the-next-list-flag(child, label-value: same-line-next-list-ID)
@@ -1280,10 +1327,10 @@
       )
 
       // paragraph spacing: hanging-indent, first-line-indent, line-indent
-      let _first-line-inset = curr-first-line-inset(i, ..parent-elem-args, ..h-spacing-args).to-absolute()
-      let _temp-line-indent = curr-line-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _first-line-inset = curr-first-line-inset(i, ..h-spacing-args).to-absolute()
+      let _temp-line-indent = curr-line-indent(i, ..h-spacing-args)
       let _line-indent = if _temp-line-indent == auto { auto } else { _temp-line-indent.to-absolute() }
-      let _temp-hanging-indent = curr-hanging-indent(i, ..parent-elem-args, ..h-spacing-args)
+      let _temp-hanging-indent = curr-hanging-indent(i, ..h-spacing-args)
       let _hanging-indent = if _temp-hanging-indent == auto { auto } else { _temp-hanging-indent.to-absolute() }
 
       let inner-format(body) = (curr-body-format.inner)(i)({
@@ -1329,6 +1376,11 @@
         my-first-line-inset: auto,
         enable-process: false,
         label-cell-inset: -label-cell-width - par-label-cell-width + if not is-holding { -_indent },
+        first-line-prefix: extra.at("first-line-prefix", default: none),
+        first-line-suffix: extra.at("first-line-suffix", default: none),
+        first-line-append: extra.at("first-line-append", default: none),
+        prefix: prefix,
+        suffix: suffix,
       ) = process-body-par(
         doc,
         enable-strong-par: enable-strong-par,
@@ -1339,6 +1391,11 @@
         hanging-indent: _hanging-indent,
         // first-line-inset: _first-line-inset,
         start-normal-par: is-holding,
+        first-line-prefix: first-line-prefix,
+        first-line-suffix: first-line-suffix,
+        first-line-append: first-line-append,
+        prefix: prefix,
+        suffix: suffix,
       )
 
       let label-cell = label-box-fix-baseline()
@@ -1358,7 +1415,7 @@
         show: next-show(
           base-parent-number: base-parent-number,
           parent-box-info: curr-parent-box-info,
-          parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i),),
+          parent-fields-info: parent-fields-info + (h-spacing-args + curr-e-args + (n: i) + (n-last: len),),
         )
         inner-format(body)
       }

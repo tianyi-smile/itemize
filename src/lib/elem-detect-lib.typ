@@ -3,8 +3,6 @@
 #import "../util/basic-tool.typ": get-elem-label, rebuild-label
 #import "../foundation/export-lib.typ": ElemType
 
-
-
 /// Defines the different inline element types used for layout processing.
 ///
 /// Each entry maps a semantic type to a sentinel value that is compared in
@@ -25,6 +23,8 @@
 #let same-line-next-list-meta(label-value) = metadata(label-value)
 
 /// Detect the inline type of `e` and return the rewritten body accordingly.
+///
+/// For `context`, it will not detect correctly.
 ///
 /// - e (content): The element (or content sequence) to inspect.
 /// - checklist-check (bool): Whether to detect checklist markers (`[x]`).
@@ -75,6 +75,10 @@
     for (index, child) in children.enumerate() {
       let (inline, body, ..other) = detect-body-type(child)
       if inline == InlineType.blank {
+        if body == [ ] {
+          // ignore the blank space `[ ]`
+          children.at(index) = none
+        }
         continue
       }
       children.at(index) = body
@@ -155,7 +159,7 @@
         _body,
         checklist-check: checklist-check,
         symbol-func: symbol-func,
-      ) 
+      )
       return (body: rebuild-label(e.func()(body, e.styles), _label), inline: inline, ..desc)
     } else if is_text-styled(e) {
       let field = e.fields()
