@@ -412,36 +412,53 @@
 /// - body (content): the content of the box
 /// -> (length, length)
 #let get-baseline-inset-in-box(body, height: auto) = {
-  // improve when using: https://github.com/typst/typst/pull/8799
-  let body-height = if height == auto { measure(body).height.to-absolute() } else { height }
-  let box-body = box(baseline: auto, body)
-  let all-height = measure([#box(baseline: bottom, body)#box-body]).height
-  let below-height = all-height - body-height
   // TODO: if baseline is not in body, not correct
-  return (
-    (measure([#box(baseline: bottom, body)#box-body]).height.to-absolute() - body-height, body-height)
-  )
+  // TODO: if float-figure and place.float == true is in body, not correct
+  // improve when using: https://github.com/typst/typst/pull/8799
+  if sys.version > version(0, 15, 1) {
+    let (baseline, height) = measure(body)
+    return (height - baseline, height)
+  } else {
+    let body-height = if height == auto { measure(body).height.to-absolute() } else { height }
+    let box-body = box(baseline: auto, body)
+    let all-height = measure([#box(baseline: bottom, body)#box-body]).height
+    let below-height = all-height - body-height
+    // TODO: if baseline is not in body, not correct
+    return (
+      (measure([#box(baseline: bottom, body)#box-body]).height.to-absolute() - body-height, body-height)
+    )
+  }
 }
 
 #let get-first-line-height-in-box(body, width: auto) = {
-  // improve when using: https://github.com/typst/typst/pull/8799
-  let body-height = measure(body, width: width).height
-  let box-body = box(width: width, body)
-  let all-height = measure([#box(baseline: top, width: width, body)#box-body]).height
-  let first-line-height = all-height - body-height
-  let EPS = 0.0001pt
-  if calc.abs(first-line-height - body-height) < EPS {
-    // no baseline
-    return (0pt, body-height)
-  }
   // TODO: if baseline is not in body, not correct
   // TODO: if float-figure and place.float == true is in body, not correct
-  return (
-    (
-      first-line-height,
-      body-height,
+  // improve when using: https://github.com/typst/typst/pull/8799
+  if sys.version > version(0, 15, 1) {
+    let (baseline, height) = measure(body, width: width)
+    if baseline == height {
+      // no baseline
+      return (0pt, height)
+    } else {
+      return (baseline, height)
+    }
+  } else {
+    let body-height = measure(body, width: width).height
+    let box-body = box(width: width, body)
+    let all-height = measure([#box(baseline: top, width: width, body)#box-body]).height
+    let first-line-height = all-height - body-height
+    let EPS = 0.0001pt
+    if calc.abs(first-line-height - body-height) < EPS {
+      // no baseline
+      return (0pt, body-height)
+    }
+    return (
+      (
+        first-line-height,
+        body-height,
+      )
     )
-  )
+  }
 }
 
 #let move-block(height, ..args) = {
